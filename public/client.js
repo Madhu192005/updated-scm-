@@ -5,13 +5,12 @@ const incoming=p=>p.order?p.order.qty-p.order.received:0;
 const suggested=p=>Math.max(0,p.target-p.qty-incoming(p));
 const date=t=>new Date(t).toLocaleString();
 const tabs=['Inventory','Restocking','Activity','Settings','Analytics','Notifications'];
-const scopes=['mine','demo'];
-let store=scopes.includes(localStorage.stockroomScope)?localStorage.stockroomScope:'demo',data,tab=0,filter='',critical=false,query='',sort='',limit=100,part,action,operation,pending='',saving=false,setup=false,stream,timer,users=[],epoch=0,mode="signin",days=30;
+let data,tab=0,filter='',critical=false,query='',sort='',limit=100,part,action,operation,pending='',saving=false,setup=false,stream,timer,users=[],epoch=0,mode="signin",days=30;
 async function api(path,body){
  const response=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json','X-Stockroom':'1'},body:JSON.stringify(body)});
  const result=await response.json();if(!response.ok){const e=Error(result.error||'Request failed.');e.status=response.status;throw e}return result;
 }
-const url=()=>'/api/stock?store='+store+'&limit='+limit+'&days='+days;
+const url=()=>'/api/stock?limit='+limit+'&days='+days;
 const say=(s,err=false)=>{$('message').textContent=s;$('message').style.color=err?'#b13633':''};
 async function init(){
  try{
@@ -69,8 +68,6 @@ function render(){
  if(!data)return;
  const manager=data.role==='manager',items=data.items;
  $('nav').innerHTML=nav();$('bottom').innerHTML=nav(true);$('role').textContent=data.role[0].toUpperCase()+data.role.slice(1);$('username').textContent=data.user;$('title').textContent=tabs[tab];
- $('storeButton').textContent=$('mobileStore').textContent=data.demo?'Demo store':'My store';
- $('banner').innerHTML='<span>'+ (data.demo?'Sample inventory · shared demo store':'Operational inventory · shared team store')+'</span>'+button(data.demo?'Open my store':'Open demo','switch');
  $('add').hidden=!manager||tab>1;document.querySelector('[data-action=scan]').hidden=tab>=3;
  $('unread').textContent=data.alerts.filter(a=>a.unread).length;
  $('stats').hidden=tab!==0;$('stats').innerHTML=states.map((s,i)=>'<button class="stat '+((filter===s||!filter&&!i)?'active':'')+'" data-action="filter:'+i+'"><span class="tile tone'+i+'">'+['▦','✓','!','×'][i]+'</span><span>'+s+'<strong>'+items.filter(p=>!i||status(p)===s).length+'</strong></span></button>').join('');
@@ -181,12 +178,11 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.action;
  if(a==='signin'||a==='signup')return setMode(a);
  if(a==='approve'||a==='reject'){try{await api('/api/users/review',{username:b.dataset.username,decision:a==='approve'?'active':'rejected'});await refreshUsers();say('Account request updated.')}catch(e){say(e.message,true)}return}
- if(a==='read-alert'||a==='read-all'){try{await api('/api/alerts/read?store='+store,a==='read-all'?{all:true}:{sku:b.dataset.sku,revision:Number(b.dataset.revision)});await load()}catch(e){say(e.message,true);await load()}return}
+ if(a==='read-alert'||a==='read-all'){try{await api('/api/alerts/read',a==='read-all'?{all:true}:{sku:b.dataset.sku,revision:Number(b.dataset.revision)});await load()}catch(e){say(e.message,true);await load()}return}
  if(a.startsWith('period:')){days=Number(a.split(':')[1]);return load()}
 
  if(a.startsWith('tab:'))return navigate(Number(a.split(':')[1]));
  if(a.startsWith('filter:')){const s=states[Number(a.split(':')[1])];filter=filter===s||s===states[0]?'':s;return render()}
- if(a==='switch'){store=store==='mine'?'demo':'mine';localStorage.stockroomScope=store;limit=100;query='';$('search').value='';return load()}
  if(a==='refresh')return load();
  if(a==='logout'){try{await api('/api/logout',{});data=null;users=[];epoch++;stopScan();$('dialog').close();await init()}catch(e){say(e.message,true)}return}
  if(a==='critical'){critical=!critical;return render()}

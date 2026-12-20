@@ -17,9 +17,7 @@ Open [Stockroom](http://127.0.0.1:3186) and create the first Manager account. On
 
 ## Try it out
 
-Switch to **Demo store** and search for `BRG-6205`. You'll find four bearings in bin A-01, one below the minimum. Request a restock, then open **Restocking** to review the request.
-
-**My store** starts empty and keeps its own inventory and activity history.
+**My store** starts empty. Sign in as a Manager, open **Inventory** and select **Add part**. Enter the part code, bin and opening quantity. Everyone on the team shares this inventory and its activity history.
 
 | Role | What you can do |
 | --- | --- |

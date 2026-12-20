@@ -59,10 +59,11 @@ test('Express shared inventory, authentication and 3 server-enforced roles',asyn
   const restored=await (await request(stock,undefined,manager)).json();
   assert.equal(restored.items[0].version,8);
   const demo='/api/stock?store=demo';
-  assert.equal((await request(demo,op('Delete',0,{sku:'BRG-6205'}),manager)).status,200);
-  const sample=await (await request(demo,undefined,manager)).json();
-  assert.ok(!sample.items.some(p=>p.sku==='BRG-6205'));
-  assert.ok(!sample.alerts.some(p=>p.sku==='BRG-6205'));
+  assert.equal((await request(demo,undefined,manager)).status,403);
+  assert.equal((await request(demo,op('Delete',8),manager)).status,403);
+  assert.equal((await request('/api/alerts/read?store=demo',{all:true},manager)).status,403);
+  const current=await (await request('/api/stock',undefined,manager)).json();
+  assert.deepEqual(current.items,restored.items);
   assert.equal((await request('/api/logout',{},worker)).status,200);assert.equal((await request(stock,undefined,worker)).status,401);
  }finally{await new Promise(resolve=>server.close(resolve));db.close()}
 });
@@ -109,7 +110,7 @@ test('Registration approval, persistent personal alerts, and ledger analytics',a
   assert.equal((await get(worker)).alerts[0].unread,false);
   assert.equal((await call(stock,op('Count',6,{qty:3,note:'Recount'}),manager)).status,200);
   d=await get(manager);assert.equal(d.analytics.adjusted,3);assert.equal(d.analytics.counts,1);assert.equal(d.analytics.received,6);assert.equal(d.analytics.totalUnits,3);assert.equal(d.alerts.length,0);
-  const demo=await get(manager,'/api/stock?store=demo&days=30');assert.equal(demo.analytics.issued,0);assert.equal(demo.analytics.daily.length,30);assert.ok(demo.analytics.totalParts>0);
+  const monthly=await get(manager,'/api/stock?days=30');assert.equal(monthly.analytics.daily.length,30);assert.equal(monthly.analytics.totalUnits,3);
   assert.equal((await call('/api/stock?store=mine&days=23',undefined,manager)).status,400);
  }finally{await new Promise(resolve=>server.close(resolve));db.close()}
 });

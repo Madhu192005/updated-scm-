@@ -58,10 +58,10 @@ test('count stores variance, actor, and new balance',async()=>{
 test('close remainder preserves accepted units',async()=>{
  const {save,part}=await context();await save(order);await save(receipt);await save({...issue,version:3,kind:'Cancel'});assert.equal((await part()).qty,8);assert.equal((await part()).order,null)
 })
-test('unauthorized store is inaccessible and demo is isolated',async()=>{
+test('unauthorized and demo stores are inaccessible',async()=>{
  const {db,a}=await context();await assert.rejects(access(db,other,a.room),Denied)
  assert.equal((await read(db,await access(db,other,'mine'),10)).items.length,0)
- assert.equal((await read(db,await access(db,user,'demo'),10)).items.length,12)
+ await assert.rejects(access(db,user,'demo'),Invalid)
 })
 test('staff cannot change counts, order or grant access, revocation takes effect at commit',async()=>{
  const {db,a,save,grant}=await context();await grant();const staff=await access(db,other,a.room)

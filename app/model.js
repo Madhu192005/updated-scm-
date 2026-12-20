@@ -108,23 +108,6 @@ function apply(old, input, role, now) {
   p.version++;
   return { part: p, kind, note, delta: p.qty - (old?.qty || 0) };
 }
-function samples() {
-  const a = [
-    ["BRG-6205", "Deep groove bearing", "A-01", 4, 5, 18, true],
-    ["BLT-A42", "V-belt A42", "B-03", 12, 4, 20, true],
-    ["FLT-10", "Hydraulic oil filter", "C-02", 0, 3, 10, true],
-    ["RLY-24", "Control relay 24V", "D-04", 8, 3, 12, true],
-    ["SEAL-32", "Rotary shaft seal", "A-05", 2, 3, 14, false],
-    ["FUS-16", "Ceramic fuse 16A", "D-01", 28, 8, 40, false],
-    ["BLT-M8", "Hex bolt M8 \xD7 30", "B-02", 72, 20, 100, false],
-    ["SNS-12", "Proximity sensor", "D-02", 6, 2, 10, true],
-    ["OR-40", "O-ring 40 mm", "A-06", 15, 5, 25, false],
-    ["GSK-50", "Flange gasket", "C-04", 3, 4, 12, false],
-    ["CLP-20", "Hose clamp", "C-08", 23, 6, 30, false],
-    ["BRG-6302", "Ball bearing 6302", "A-02", 7, 3, 14, true]
-  ];
-  return a.map(([sku, name, bin, qty, min, target, critical]) => ({ sku, name, bin, qty, min, target, critical, order: null, version: 0, emptySince: null, checked: null, variance: null }));
-}
 export {
   Invalid,
   apply,
@@ -133,7 +116,6 @@ export {
   code,
   day,
   overdue,
-  samples,
   state,
   suggest,
   waiting

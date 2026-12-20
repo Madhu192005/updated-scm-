@@ -23,7 +23,7 @@ export function serve(db,port=3186){
  app.post('/api/signup',security.signup);app.post('/api/users/review',security.review);
  app.post('/api/alerts/read',async(req,res)=>{
   const account=await security.current(req);if(!account)return res.status(401).json({error:'Sign in first.'});
-  const scope=req.query.store||'mine';if(!['mine','demo'].includes(scope))return res.status(403).json({error:'Invalid store.'});
+  const scope=req.query.store||'mine';if(scope!=='mine')return res.status(403).json({error:'Invalid store.'});
   const a=await access(db,{...user,email:account.username},scope);const data=await read(db,a,1);
   if(!await acknowledge(db,data,account.username,req.body))return res.status(409).json({error:'Alert changed. Refresh and try again.'});
   res.json({saved:true});
@@ -32,7 +32,7 @@ export function serve(db,port=3186){
   const account=await security.current(req);
   if(!account)return res.status(401).json({error:'Sign in first.'});
   const scope=req.query.store||'mine';
-  if(!['mine','demo'].includes(scope))return res.status(403).json({error:'Invalid store.'});
+  if(scope!=='mine')return res.status(403).json({error:'Invalid store.'});
   // Single shared stockroom; derive actor from the authenticated session.
   // The legacy ledger's owner flag grants access to the shared storage namespace.
   // All business permissions are independently enforced immediately below.
