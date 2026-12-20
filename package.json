@@ -1,0 +1,1 @@
+{"name":"stockroom","type":"module","private":true,"scripts":{"start":"node start.mjs","test":"node --test tests/check.mjs tests/http.mjs"},"engines":{"node":">=24"},"dependencies":{"express":"^5.3.0"}}

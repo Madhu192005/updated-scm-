@@ -1,0 +1,30 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/check.mjs tests/http.mjs
+
+✔ threshold fires at equality and accounts for incoming (32.636967ms)
+✔ empty shelf is flagged and dated (4.806371ms)
+✔ part code is normalized and unique (6.172132ms)
+✔ invalid movements leave the ledger untouched (13.537109ms)
+✔ two issuers racing for the same stock cannot overwrite each other (7.592334ms)
+✔ same operation retry succeeds once, changed payload conflicts (5.97946ms)
+✔ receipt accepts good units only and closes after replacements (9.310815ms)
+✔ receipt cannot exceed outstanding and requires rejection reason (9.977436ms)
+✔ duplicate delivery reference blocked even with fresh operation id (6.119653ms)
+✔ count stores variance, actor, and new balance (14.577537ms)
+✔ close remainder preserves accepted units (6.090349ms)
+✔ unauthorized store is inaccessible and demo is isolated (8.213858ms)
+✔ staff cannot change counts, order or grant access, revocation takes effect at commit (10.389633ms)
+✔ manager edits preserve quantity and history (9.867966ms)
+✔ one active order per part and valid calendar date (6.466485ms)
+✔ Express shared inventory, authentication and 3 server-enforced roles (646.602333ms)
+✔ Registration approval, persistent personal alerts, and ledger analytics (566.181547ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1611.169996
